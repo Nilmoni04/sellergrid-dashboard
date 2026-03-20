@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SellerGrid — Review Intelligence Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --bg2: #111827;
+    --bg3: #1a2236;
+    --card: #141c2e;
+    --border: #1f2d47;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #94a3b8;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; top:0; left:0;
+    width: 220px; height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 100;
+  }
+  .logo {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -0.3px; }
+  .logo-text span { color: var(--accent2); }
+
+  .nav { padding: 16px 10px; flex: 1; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; padding: 0 10px 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px;
+    color: var(--muted); cursor: pointer;
+    transition: all .15s; margin-bottom: 2px;
+    font-size: 13.5px;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: rgba(59,130,246,.15); color: var(--accent); }
+  .nav-item .icon { width: 16px; text-align: center; }
+  .badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; }
+  .badge.red { background: var(--red); }
+
+  .sidebar-bottom { padding: 16px; border-top: 1px solid var(--border); }
+  .user-pill { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg,#6366f1,#8b5cf6); display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700; }
+  .user-info { font-size: 12px; }
+  .user-name { font-weight: 600; color: var(--text); }
+  .user-role { color: var(--muted); font-size: 11px; }
+
+  /* ── MAIN ── */
+  .main { margin-left: 220px; padding: 28px 32px; }
+
+  /* ── TOPBAR ── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .page-title span { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 10px; font-family: 'DM Sans', sans-serif; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .date-range {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px;
+    color: var(--dim); cursor: pointer;
+  }
+  .btn {
+    padding: 8px 16px; border-radius: 8px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--dim); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PLATFORM FILTER ── */
+  .platform-row { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .platform-chip {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--card);
+    cursor: pointer; transition: all .15s; font-size: 12.5px; color: var(--dim);
+  }
+  .platform-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(59,130,246,.08); }
+  .platform-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    position: relative; overflow: hidden;
+    transition: border-color .2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent-color, var(--accent));
+  }
+  .stat-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+  .stat-delta { font-size: 12px; display: flex; align-items: center; gap: 5px; }
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.down { color: var(--red); }
+  .stat-icon { position: absolute; right: 18px; top: 18px; font-size: 22px; opacity: .25; }
+
+  /* ── GRID LAYOUT ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; margin-bottom: 18px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14.5px; }
+  .card-action { font-size: 12px; color: var(--accent); cursor: pointer; }
+
+  /* ── SENTIMENT DONUT ── */
+  .donut-wrap { display: flex; align-items: center; gap: 24px; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-pct { margin-left: auto; font-weight: 700; color: var(--text); }
+
+  /* ── VOLUME BARS ── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: opacity .2s; cursor: pointer; }
+  .bar:hover { opacity: .8; }
+  .bar-label { font-size: 9.5px; color: var(--muted); }
+
+  /* ── RATING STARS ── */
+  .stars { color: var(--yellow); letter-spacing: 1px; }
+  .stars.sm { font-size: 11px; }
+
+  /* ── REVIEWS LIST ── */
+  .review-item {
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+    animation: fadeIn .4s ease both;
+  }
+  .review-item:last-child { border-bottom: none; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
+  .review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .reviewer { display: flex; align-items: center; gap: 8px; }
+  .reviewer-avatar { width: 28px; height: 28px; border-radius: 50%; display:flex;align-items:center;justify-content:center; font-size: 12px; font-weight: 700; flex-shrink:0; }
+  .reviewer-name { font-weight: 500; font-size: 13px; }
+  .reviewer-platform { font-size: 11px; color: var(--muted); }
+  .review-meta { display: flex; align-items: center; gap: 10px; flex-shrink:0; }
+  .review-text { font-size: 13px; color: var(--dim); line-height: 1.5; margin-bottom: 8px; }
+  .review-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; border: 1px solid; }
+  .tag-green { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.07); }
+  .tag-red { border-color: var(--red); color: var(--red); background: rgba(239,68,68,.07); }
+  .tag-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(245,158,11,.07); }
+  .tag-blue { border-color: var(--accent); color: var(--accent); background: rgba(59,130,246,.07); }
+
+  /* ── RESPONSE ACTIONS ── */
+  .action-row { display: flex; gap: 8px; margin-top: 8px; }
+  .action-btn { font-size: 11.5px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.primary { background: rgba(59,130,246,.15); border-color: var(--accent); color: var(--accent); }
+
+  /* ── KEYWORD CLOUD ── */
+  .keyword-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .keyword { padding: 5px 12px; border-radius: 20px; font-size: 12.5px; cursor: pointer; border: 1px solid; transition: all .15s; }
+
+  /* ── ALERT ITEMS ── */
+  .alert-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-icon { width: 28px; height: 28px; border-radius: 8px; display:flex;align-items:center;justify-content:center; font-size: 14px; flex-shrink:0; }
+  .alert-body { flex: 1; }
+  .alert-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .alert-sub { font-size: 12px; color: var(--muted); }
+  .alert-time { font-size: 11px; color: var(--muted); flex-shrink:0; }
+
+  /* ── RESPONSE RATE ── */
+  .response-meter { margin-bottom: 14px; }
+  .meter-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .meter-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* ── PLATFORM BREAKDOWN ── */
+  .platform-row-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .platform-row-item:last-child { border-bottom: none; }
+  .platform-name { font-size: 13px; font-weight: 500; width: 90px; }
+  .platform-bar-wrap { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .platform-bar-fill { height: 100%; border-radius: 3px; }
+  .platform-count { font-size: 12px; color: var(--muted); width: 50px; text-align: right; }
+  .platform-rating { font-size: 12px; color: var(--yellow); width: 30px; text-align: right; }
+
+  /* ── AI RESPOND PANEL ── */
+  .ai-panel { background: linear-gradient(135deg, rgba(59,130,246,.08), rgba(6,182,212,.05)); border: 1px solid rgba(59,130,246,.25); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .ai-panel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .ai-badge { background: linear-gradient(90deg,var(--accent),var(--accent2)); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #fff; }
+  .ai-textarea { width: 100%; background: rgba(0,0,0,.25); border: 1px solid var(--border); border-radius: 8px; padding: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; resize: none; height: 80px; outline: none; line-height: 1.5; }
+  .ai-textarea:focus { border-color: var(--accent); }
+  .ai-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  /* ── TOPIC ANALYSIS ── */
+  .topic-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .topic-label { font-size: 13px; width: 100px; }
+  .topic-bar-wrap { flex: 1; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .topic-bar-fill { height: 100%; border-radius: 4px; }
+  .topic-pct { font-size: 12px; color: var(--muted); width: 35px; text-align: right; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── STATUS PILL ── */
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .pill-green { background: rgba(16,185,129,.15); color: var(--green); }
+  .pill-red { background: rgba(239,68,68,.15); color: var(--red); }
+  .pill-yellow { background: rgba(245,158,11,.15); color: var(--yellow); }
+
+  /* ── ANIMATIONS ── */
+  .main { animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: none; } }
+
+  /* chart axes */
+  .axis-line { stroke: var(--border); }
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">Seller<span>Grid</span></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-item"><span class="icon">💬</span> All Reviews <span class="badge">1,248</span></div>
+    <div class="nav-item"><span class="icon">🚨</span> Alerts <span class="badge red">7</span></div>
+    <div class="nav-item"><span class="icon">🤖</span> AI Responder</div>
+    <div class="nav-item"><span class="icon">📈</span> Analytics</div>
+
+    <div class="nav-section" style="margin-top:16px;">Management</div>
+    <div class="nav-item"><span class="icon">🏷️</span> Products</div>
+    <div class="nav-item"><span class="icon">🔗</span> Integrations</div>
+    <div class="nav-item"><span class="icon">⚙️</span> Settings</div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="avatar">RK</div>
+      <div class="user-info">
+        <div class="user-name">Rahul Kapoor</div>
+        <div class="user-role">Brand Owner</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════ MAIN CONTENT ════ -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-title">
+      Review Intelligence <span>Last 30 days</span>
+    </div>
+    <div class="topbar-right">
+      <div class="date-range">📅 Mar 1 – Mar 20, 2026 ▾</div>
+      <button class="btn btn-outline">⬇ Export</button>
+      <button class="btn btn-primary">+ Connect Platform</button>
+    </div>
+  </div>
+
+  <!-- PLATFORM FILTER -->
+  <div class="platform-row">
+    <div class="platform-chip active">
+      <div class="dot" style="background:#3b82f6;"></div> All Platforms
+    </div>
+    <div class="platform-chip">
+      <div class="dot" style="background:#ff9900;"></div> Amazon
+    </div>
+    <div class="platform-chip">
+      <div class="dot" style="background:#4285f4;"></div> Flipkart
+    </div>
+    <div class="platform-chip">
+      <div class="dot" style="background:#34d399;"></div> Meesho
+    </div>
+    <div class="platform-chip">
+      <div class="dot" style="background:#f43f5e;"></div> Myntra
+    </div>
+    <div class="platform-chip">
+      <div class="dot" style="background:#8b5cf6;"></div> Nykaa
+    </div>
+    <div class="platform-chip">
+      <div class="dot" style="background:#f97316;"></div> JioMart
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent-color: var(--accent);">
+      <div class="stat-icon">💬</div>
+      <div class="stat-label">Total Reviews</div>
+      <div class="stat-value">12,481</div>
+      <div class="stat-delta up">↑ 18.4% vs last month</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--yellow);">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-label">Avg. Rating</div>
+      <div class="stat-value">4.2</div>
+      <div class="stat-delta up">↑ 0.3 improvement</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--green);">
+      <div class="stat-icon">✅</div>
+      <div class="stat-label">Responded</div>
+      <div class="stat-value">68%</div>
+      <div class="stat-delta up">↑ 12% this week</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--red);">
+      <div class="stat-icon">🚨</div>
+      <div class="stat-label">Urgent (1–2 ★)</div>
+      <div class="stat-value">341</div>
+      <div class="stat-delta down">↓ Needs attention</div>
+    </div>
+  </div>
+
+  <!-- ROW: AI RESPONSE PANEL + ALERTS -->
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="card-title">🤖 AI Smart Responder</div>
+      <span class="ai-badge">AI Powered</span>
+      <span style="font-size:12px;color:var(--muted);margin-left:auto;">Bulk-respond to similar reviews in one click</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Selected Review (1 ★ — Amazon)</div>
+        <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13px;color:var(--dim);line-height:1.5;">
+          "The product stopped working after just 3 days. Terrible quality! Packaging was also broken when it arrived. Very disappointed."
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <span class="tag tag-red">Defective Product</span>
+          <span class="tag tag-red">Bad Packaging</span>
+          <span class="tag tag-yellow">Shipping Issue</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">AI-Generated Response Draft</div>
+        <textarea class="ai-textarea">We're really sorry to hear about your experience! This is absolutely not the quality we stand behind. Please reach out to us at support@brand.com and we'll arrange an immediate replacement. We've also flagged this with our QC team. 🙏</textarea>
+        <div class="ai-actions">
+          <button class="btn btn-primary" style="font-size:12px;padding:6px 14px;">Send Response</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 14px;">Regenerate ↺</button>
+          <button class="btn btn-outline" style="font-size:12px;padding:6px 14px;">Bulk Apply (34)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 1: SENTIMENT + VOLUME -->
+  <div class="grid-2">
+
+    <!-- SENTIMENT DONUT -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Sentiment Breakdown</div>
+        <span class="card-action">Details →</span>
+      </div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#1a2236" stroke-width="22"/>
+          <!-- Positive 62% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#10b981" stroke-width="22"
+            stroke-dasharray="195 314" stroke-dashoffset="79" stroke-linecap="round"/>
+          <!-- Neutral 24% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#f59e0b" stroke-width="22"
+            stroke-dasharray="76 314" stroke-dashoffset="-116" stroke-linecap="round"/>
+          <!-- Negative 14% -->
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#ef4444" stroke-width="22"
+            stroke-dasharray="44 314" stroke-dashoffset="-192" stroke-linecap="round"/>
+          <text x="65" y="60" text-anchor="middle" fill="#e2e8f0" font-family="Syne" font-size="18" font-weight="800">62%</text>
+          <text x="65" y="76" text-anchor="middle" fill="#64748b" font-family="DM Sans" font-size="10">Positive</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> Positive <span class="legend-pct" style="margin-left:12px;">62%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--yellow);"></div> Neutral <span class="legend-pct" style="margin-left:12px;">24%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div> Negative <span class="legend-pct" style="margin-left:12px;">14%</span></div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <div style="font-size:11.5px;color:var(--muted);">Trend this month</div>
+            <div style="font-size:13px;color:var(--green);margin-top:2px;">↑ Sentiment improving</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEW VOLUME BARS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Daily Review Volume</div>
+        <span class="card-action">Expand →</span>
+      </div>
+      <div class="bar-chart" id="volumeChart">
+        <!-- JS fills this -->
+      </div>
+      <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;">
+        <div style="font-size:12px;color:var(--muted);">Peak: <span style="color:var(--text);font-weight:600;">Mar 12 — 487 reviews</span></div>
+        <div style="font-size:12px;color:var(--muted);">Avg/day: <span style="color:var(--text);font-weight:600;">416</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: PLATFORM BREAKDOWN + TOPIC ANALYSIS -->
+  <div class="grid-2">
+
+    <!-- PLATFORM BREAKDOWN -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Platform Breakdown</div>
+      </div>
+      <div class="platform-row-item">
+        <div class="platform-name">🟠 Amazon</div>
+        <div class="platform-bar-wrap"><div class="platform-bar-fill" style="width:72%;background:var(--yellow);"></div></div>
+        <div class="platform-count">4,982</div>
+        <div class="platform-rating">★ 4.3</div>
+      </div>
+      <div class="platform-row-item">
+        <div class="platform-name">🔵 Flipkart</div>
+        <div class="platform-bar-wrap"><div class="platform-bar-fill" style="width:55%;background:var(--accent);"></div></div>
+        <div class="platform-count">3,201</div>
+        <div class="platform-rating">★ 4.1</div>
+      </div>
+      <div class="platform-row-item">
+        <div class="platform-name">🟢 Meesho</div>
+        <div class="platform-bar-wrap"><div class="platform-bar-fill" style="width:30%;background:var(--green);"></div></div>
+        <div class="platform-count">1,847</div>
+        <div class="platform-rating">★ 4.4</div>
+      </div>
+      <div class="platform-row-item">
+        <div class="platform-name">🔴 Myntra</div>
+        <div class="platform-bar-wrap"><div class="platform-bar-fill" style="width:20%;background:#f43f5e;"></div></div>
+        <div class="platform-count">1,124</div>
+        <div class="platform-rating">★ 3.9</div>
+      </div>
+      <div class="platform-row-item">
+        <div class="platform-name">🟣 Nykaa</div>
+        <div class="platform-bar-wrap"><div class="platform-bar-fill" style="width:14%;background:var(--purple);"></div></div>
+        <div class="platform-count">892</div>
+        <div class="platform-rating">★ 4.2</div>
+      </div>
+      <div class="platform-row-item">
+        <div class="platform-name">🟠 JioMart</div>
+        <div class="platform-bar-wrap"><div class="platform-bar-fill" style="width:8%;background:#f97316;"></div></div>
+        <div class="platform-count">435</div>
+        <div class="platform-rating">★ 3.7</div>
+      </div>
+    </div>
+
+    <!-- TOPIC ANALYSIS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Top Mentioned Topics</div>
+        <span class="pill pill-green">AI Extracted</span>
+      </div>
+      <div class="topic-item">
+        <div class="topic-label">Product Quality</div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:84%;background:var(--green);"></div></div>
+        <div class="topic-pct">84%</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-label">Delivery Speed</div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:67%;background:var(--accent);"></div></div>
+        <div class="topic-pct">67%</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-label">Packaging</div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:52%;background:var(--yellow);"></div></div>
+        <div class="topic-pct">52%</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-label">Value for $</div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:48%;background:var(--purple);"></div></div>
+        <div class="topic-pct">48%</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-label">Customer Svc</div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:31%;background:var(--red);"></div></div>
+        <div class="topic-pct">31%</div>
+      </div>
+      <div class="topic-item">
+        <div class="topic-label">Authenticity</div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:22%;background:#f97316;"></div></div>
+        <div class="topic-pct">22%</div>
+      </div>
+
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Trending Keywords</div>
+        <div class="keyword-grid">
+          <span class="keyword" style="border-color:var(--green);color:var(--green);background:rgba(16,185,129,.07);">great quality</span>
+          <span class="keyword" style="border-color:var(--red);color:var(--red);background:rgba(239,68,68,.07);">broken seal</span>
+          <span class="keyword" style="border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,.07);">fast delivery</span>
+          <span class="keyword" style="border-color:var(--yellow);color:var(--yellow);background:rgba(245,158,11,.07);">fake product</span>
+          <span class="keyword" style="border-color:var(--green);color:var(--green);background:rgba(16,185,129,.07);">good value</span>
+          <span class="keyword" style="border-color:var(--red);color:var(--red);background:rgba(239,68,68,.07);">late delivery</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: RECENT REVIEWS + ALERTS + RESPONSE RATE -->
+  <div class="grid-3-1">
+
+    <!-- RECENT REVIEWS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Reviews</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select style="background:var(--bg3);border:1px solid var(--border);color:var(--dim);border-radius:6px;padding:4px 8px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;">
+            <option>All Ratings</option>
+            <option>1-2 ★ Urgent</option>
+            <option>3 ★ Neutral</option>
+            <option>4-5 ★ Positive</option>
+          </select>
+          <span class="card-action">View All →</span>
+        </div>
+      </div>
+
+      <!-- Review 1 -->
+      <div class="review-item">
+        <div class="review-top">
+          <div class="reviewer">
+            <div class="reviewer-avatar" style="background:linear-gradient(135deg,#10b981,#059669);">P</div>
+            <div>
+              <div class="reviewer-name">Priya S.</div>
+              <div class="reviewer-platform">🟠 Amazon · Wireless Earbuds Pro</div>
+            </div>
+          </div>
+          <div class="review-meta">
+            <div class="stars sm">★★★★★</div>
+            <span class="pill pill-green">Positive</span>
+            <span style="font-size:11px;color:var(--muted);">2h ago</span>
+          </div>
+        </div>
+        <div class="review-text">"Absolutely love these earbuds! Sound quality is amazing and battery lasts all day. Perfect for workouts. Will definitely buy again."</div>
+        <div class="review-tags">
+          <span class="tag tag-green">Sound Quality ✓</span>
+          <span class="tag tag-green">Battery ✓</span>
+          <span class="tag tag-blue">Repeat Customer</span>
+        </div>
+        <div class="action-row">
+          <button class="action-btn primary">🤖 Auto-Thank</button>
+          <button class="action-btn">Edit Reply</button>
+          <button class="action-btn">📌 Pin</button>
+        </div>
+      </div>
+
+      <!-- Review 2 -->
+      <div class="review-item" style="animation-delay:.05s">
+        <div class="review-top">
+          <div class="reviewer">
+            <div class="reviewer-avatar" style="background:linear-gradient(135deg,#ef4444,#dc2626);">R</div>
+            <div>
+              <div class="reviewer-name">Rajesh M.</div>
+              <div class="reviewer-platform">🔵 Flipkart · Smart Watch X1</div>
+            </div>
+          </div>
+          <div class="review-meta">
+            <div class="stars sm" style="color:#ef4444;">★★☆☆☆</div>
+            <span class="pill pill-red">Urgent</span>
+            <span style="font-size:11px;color:var(--muted);">4h ago</span>
+          </div>
+        </div>
+        <div class="review-text">"Screen stopped responding after 2 days. Very disappointed. The strap quality is also very cheap. Expecting better for this price range."</div>
+        <div class="review-tags">
+          <span class="tag tag-red">Hardware Issue ✗</span>
+          <span class="tag tag-red">Build Quality ✗</span>
+          <span class="tag tag-yellow">Price Concern</span>
+        </div>
+        <div class="action-row">
+          <button class="action-btn primary">🤖 Generate Reply</button>
+          <button class="action-btn">🔄 Escalate</button>
+          <button class="action-btn">Flag QC</button>
+        </div>
+      </div>
+
+      <!-- Review 3 -->
+      <div class="review-item" style="animation-delay:.1s">
+        <div class="review-top">
+          <div class="reviewer">
+            <div class="reviewer-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);">A</div>
+            <div>
+              <div class="reviewer-name">Anjali K.</div>
+              <div class="reviewer-platform">🟣 Nykaa · Vitamin C Serum</div>
+            </div>
+          </div>
+          <div class="review-meta">
+            <div class="stars sm">★★★★☆</div>
+            <span class="pill pill-green">Positive</span>
+            <span style="font-size:11px;color:var(--muted);">6h ago</span>
+          </div>
+        </div>
+        <div class="review-text">"Noticed visible results in 3 weeks! Skin looks brighter. Packaging could be improved — dropper was slightly loose. Overall great product though."</div>
+        <div class="review-tags">
+          <span class="tag tag-green">Efficacy ✓</span>
+          <span class="tag tag-yellow">Packaging Issue</span>
+        </div>
+        <div class="action-row">
+          <button class="action-btn primary">🤖 Auto-Thank</button>
+          <button class="action-btn">Edit Reply</button>
+          <button class="action-btn">Flag Packaging</button>
+        </div>
+      </div>
+
+      <!-- Review 4 -->
+      <div class="review-item" style="animation-delay:.15s">
+        <div class="review-top">
+          <div class="reviewer">
+            <div class="reviewer-avatar" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">S</div>
+            <div>
+              <div class="reviewer-name">Suresh T.</div>
+              <div class="reviewer-platform">🟠 Amazon · Bluetooth Speaker</div>
+            </div>
+          </div>
+          <div class="review-meta">
+            <div class="stars sm" style="color:#ef4444;">★☆☆☆☆</div>
+            <span class="pill pill-red">Urgent</span>
+            <span style="font-size:11px;color:var(--muted);">8h ago</span>
+          </div>
+        </div>
+        <div class="review-text">"DON'T BUY! Received a used item. Box was clearly opened and tampered. This is completely unacceptable. Filing a complaint with consumer court."</div>
+        <div class="review-tags">
+          <span class="tag tag-red">Tampered Product ✗</span>
+          <span class="tag tag-red">Legal Threat</span>
+        </div>
+        <div class="action-row">
+          <button class="action-btn primary" style="background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);">🚨 Escalate Now</button>
+          <button class="action-btn">🤖 Draft Response</button>
+          <button class="action-btn">Refund</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- ALERTS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🚨 Active Alerts</div>
+          <span class="pill pill-red">7 New</span>
+        </div>
+        <div class="alert-item">
+          <div class="alert-icon" style="background:rgba(239,68,68,.15);">🔥</div>
+          <div class="alert-body">
+            <div class="alert-title">Review Spike Detected</div>
+            <div class="alert-sub">+340% 1★ reviews on Smart Watch X1</div>
+          </div>
+          <div class="alert-time">1h ago</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-icon" style="background:rgba(245,158,11,.15);">⚠️</div>
+          <div class="alert-body">
+            <div class="alert-title">Keyword Alert: "Fake"</div>
+            <div class="alert-sub">18 reviews mention counterfeit concern</div>
+          </div>
+          <div class="alert-time">3h ago</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-icon" style="background:rgba(139,92,246,.15);">💬</div>
+          <div class="alert-body">
+            <div class="alert-title">Unanswered (48h+)</div>
+            <div class="alert-sub">34 reviews still pending reply</div>
+          </div>
+          <div class="alert-time">5h ago</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-icon" style="background:rgba(6,182,212,.15);">📉</div>
+          <div class="alert-body">
+            <div class="alert-title">Rating Drop</div>
+            <div class="alert-sub">Flipkart avg fell from 4.3 → 3.9</div>
+          </div>
+          <div class="alert-time">1d ago</div>
+        </div>
+      </div>
+
+      <!-- RESPONSE RATE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Response Rate</div>
+        </div>
+        <div class="response-meter">
+          <div class="meter-label"><span>1★ Critical</span><span style="color:var(--red);">41%</span></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:41%;background:var(--red);"></div></div>
+        </div>
+        <div class="response-meter">
+          <div class="meter-label"><span>2★ Negative</span><span style="color:var(--yellow);">58%</span></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:58%;background:var(--yellow);"></div></div>
+        </div>
+        <div class="response-meter">
+          <div class="meter-label"><span>3★ Neutral</span><span style="color:var(--accent);">72%</span></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:72%;background:var(--accent);"></div></div>
+        </div>
+        <div class="response-meter">
+          <div class="meter-label"><span>4–5★ Positive</span><span style="color:var(--green);">89%</span></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:89%;background:var(--green);"></div></div>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:8px;font-size:12px;color:var(--dim);">
+          💡 Critical reviews have lowest response rate. Prioritize 1★ for reputation recovery.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // VOLUME CHART
+  const data = [280,310,410,390,487,320,460,430,380,400,350,470,420,390,460,440,380,410,350,420];
+  const max = Math.max(...data);
+  const chart = document.getElementById('volumeChart');
+  const days = ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20'];
+  data.forEach((v, i) => {
+    const pct = (v / max) * 100;
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = `${pct}%`;
+    bar.style.background = v === max
+      ? 'linear-gradient(180deg,var(--accent2),var(--accent))'
+      : v < 350
+      ? 'var(--bg3)'
+      : 'rgba(59,130,246,.5)';
+    bar.title = `Mar ${days[i]}: ${v} reviews`;
+    const label = document.createElement('div');
+    label.className = 'bar-label';
+    label.textContent = i % 5 === 0 ? days[i] : '';
+    col.appendChild(bar); col.appendChild(label);
+    chart.appendChild(col);
+  });
+
+  // PLATFORM CHIP TOGGLE
+  document.querySelectorAll('.platform-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.platform-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  // NAV TOGGLE
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
